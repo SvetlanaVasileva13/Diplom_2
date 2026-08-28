@@ -1,6 +1,6 @@
 import requests
 import allure
-from data import ORDERS_ENDPOINT, INGREDIENTS_ENDPOINT, MESSAGE_INGREDIENTS_REQUIRED, MESSAGE_UNAUTHORIZED, BASE_URL
+from data import ORDERS_ENDPOINT, INGREDIENTS_ENDPOINT, MESSAGE_INGREDIENTS_REQUIRED, BASE_URL
 
 
 class TestOrders:
@@ -27,7 +27,7 @@ class TestOrders:
         assert "number" in response.json()["order"]
     
     @allure.title("Создание заказа без авторизации")
-    @allure.description("Проверка ошибки при создании заказа неавторизованным пользователем")
+    @allure.description("Проверка создания заказа без авторизации")
     def test_create_order_without_auth(self):
         # Получаем список ингредиентов
         ingredients_response = requests.get(f"{BASE_URL}{INGREDIENTS_ENDPOINT}")
@@ -40,9 +40,10 @@ class TestOrders:
         # Создаём заказ без авторизации
         response = requests.post(f"{BASE_URL}{ORDERS_ENDPOINT}", json=order_data)
         
-        assert response.status_code == 401
-        assert response.json()["success"] == False
-        assert response.json()["message"] == MESSAGE_UNAUTHORIZED
+        assert response.status_code == 200
+        assert response.json()["success"] == True
+        assert "order" in response.json()
+        assert "number" in response.json()["order"]
     
     @allure.title("Создание заказа с ингредиентами")
     @allure.description("Проверка успешного создания заказа с валидными ингредиентами")

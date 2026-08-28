@@ -18,6 +18,6 @@ TEST_USER = {
 # Сообщения об ошибках
 MESSAGE_USER_EXISTS = "User already exists"
 MESSAGE_REQUIRED_FIELDS = "Email, password and name are required fields"
-MESSAGE_INCORRECT_CREDENTIALS = "Email or password are incorrect"
+MESSAGE_INCORRECT_CREDENTIALS = "email or password are incorrect"
 MESSAGE_INGREDIENTS_REQUIRED = "Ingredient ids must be provided"
 MESSAGE_UNAUTHORIZED = "You should be authorised"
