@@ -8,14 +8,11 @@ class TestOrders:
     @allure.title("Создание заказа с авторизацией")
     @allure.description("Проверка успешного создания заказа авторизованным пользователем")
     def test_create_order_with_auth(self, create_test_user):
-        # Получаем список ингредиентов
         ingredients_response = requests.get(f"{BASE_URL}{INGREDIENTS_ENDPOINT}")
         ingredients = ingredients_response.json()["data"]
         
-        # Берём первые два ингредиента
         ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
         
-        # Создаём заказ с авторизацией
         headers = {"Authorization": create_test_user["access_token"]}
         order_data = {"ingredients": ingredient_hashes}
         
@@ -29,7 +26,6 @@ class TestOrders:
     @allure.title("Создание заказа без авторизации")
     @allure.description("Проверка создания заказа без авторизации")
     def test_create_order_without_auth(self):
-        # Получаем список ингредиентов
         ingredients_response = requests.get(f"{BASE_URL}{INGREDIENTS_ENDPOINT}")
         ingredients = ingredients_response.json()["data"]
         
@@ -37,7 +33,6 @@ class TestOrders:
         
         order_data = {"ingredients": ingredient_hashes}
         
-        # Создаём заказ без авторизации
         response = requests.post(f"{BASE_URL}{ORDERS_ENDPOINT}", json=order_data)
         
         assert response.status_code == 200

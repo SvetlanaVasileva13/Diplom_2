@@ -26,7 +26,6 @@ class TestRegister:
     @allure.title("Создание уже зарегистрированного пользователя")
     @allure.description("Проверка ошибки при регистрации существующего пользователя")
     def test_create_duplicate_user(self, register_url, register_existing_user):
-        # Пытаемся создать того же пользователя ещё раз
         response = requests.post(register_url, json=register_existing_user)
         
         assert response.status_code == 403
@@ -36,7 +35,6 @@ class TestRegister:
     @allure.title("Создание пользователя без обязательного поля")
     @allure.description("Проверка ошибки при регистрации без одного из обязательных полей")
     def test_create_user_without_required_field(self, register_url, generate_unique_email):
-        # Без поля name
         user_data = {
             "email": generate_unique_email(),
             "password": "password123"
