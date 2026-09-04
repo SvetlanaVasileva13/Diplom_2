@@ -1,23 +1,13 @@
 import pytest
-import requests
 import random
 import string
-from data import BASE_URL, REGISTER_ENDPOINT, LOGIN_ENDPOINT
+from data import BASE_URL
+from api_client import ApiClient
 
 
 @pytest.fixture
-def base_url():
-    return BASE_URL
-
-
-@pytest.fixture
-def register_url(base_url):
-    return f"{base_url}{REGISTER_ENDPOINT}"
-
-
-@pytest.fixture
-def login_url(base_url):
-    return f"{base_url}{LOGIN_ENDPOINT}"
+def api_client():
+    return ApiClient(BASE_URL)
 
 
 @pytest.fixture
@@ -29,14 +19,14 @@ def generate_unique_email():
 
 
 @pytest.fixture
-def create_test_user(register_url, generate_unique_email):
+def create_test_user(api_client, generate_unique_email):
     user_data = {
         "email": generate_unique_email(),
         "password": "password123",
         "name": "TestUser"
     }
     
-    response = requests.post(register_url, json=user_data)
+    response = api_client.register_user(user_data)
     
     return {
         "user_data": user_data,
@@ -47,13 +37,13 @@ def create_test_user(register_url, generate_unique_email):
 
 
 @pytest.fixture
-def register_existing_user(register_url):
+def register_existing_user(api_client):
     user_data = {
         "email": "existing_user@yandex.ru",
         "password": "password123",
         "name": "ExistingUser"
     }
     
-    requests.post(register_url, json=user_data)
+    api_client.register_user(user_data)
     
     return user_data

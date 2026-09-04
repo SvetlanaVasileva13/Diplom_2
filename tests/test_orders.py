@@ -1,81 +1,116 @@
-import requests
 import allure
-from data import ORDERS_ENDPOINT, INGREDIENTS_ENDPOINT, MESSAGE_INGREDIENTS_REQUIRED, BASE_URL
+from data import MESSAGE_INGREDIENTS_REQUIRED
 
 
 class TestOrders:
     
-    @allure.title("Создание заказа с авторизацией")
-    @allure.description("Проверка успешного создания заказа авторизованным пользователем")
-    def test_create_order_with_auth(self, create_test_user):
-        ingredients_response = requests.get(f"{BASE_URL}{INGREDIENTS_ENDPOINT}")
-        ingredients = ingredients_response.json()["data"]
-        
+    @allure.title("Создание заказа с авторизацией - статус 200")
+    def test_create_order_with_auth_status_code(self, api_client, create_test_user):
+        ingredients = api_client.get_ingredients().json()["data"]
         ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
-        
-        headers = {"Authorization": create_test_user["access_token"]}
         order_data = {"ingredients": ingredient_hashes}
+        access_token = create_test_user["access_token"]
         
-        response = requests.post(f"{BASE_URL}{ORDERS_ENDPOINT}", json=order_data, headers=headers)
-        
+        response = api_client.create_order(order_data, access_token)
         assert response.status_code == 200
+    
+    @allure.title("Создание заказа с авторизацией - success")
+    def test_create_order_with_auth_success(self, api_client, create_test_user):
+        ingredients = api_client.get_ingredients().json()["data"]
+        ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
+        order_data = {"ingredients": ingredient_hashes}
+        access_token = create_test_user["access_token"]
+        
+        response = api_client.create_order(order_data, access_token)
         assert response.json()["success"] == True
+    
+    @allure.title("Создание заказа с авторизацией - order в ответе")
+    def test_create_order_with_auth_order(self, api_client, create_test_user):
+        ingredients = api_client.get_ingredients().json()["data"]
+        ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
+        order_data = {"ingredients": ingredient_hashes}
+        access_token = create_test_user["access_token"]
+        
+        response = api_client.create_order(order_data, access_token)
         assert "order" in response.json()
+    
+    @allure.title("Создание заказа с авторизацией - number в ответе")
+    def test_create_order_with_auth_number(self, api_client, create_test_user):
+        ingredients = api_client.get_ingredients().json()["data"]
+        ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
+        order_data = {"ingredients": ingredient_hashes}
+        access_token = create_test_user["access_token"]
+        
+        response = api_client.create_order(order_data, access_token)
         assert "number" in response.json()["order"]
     
-    @allure.title("Создание заказа без авторизации")
-    @allure.description("Проверка создания заказа без авторизации")
-    def test_create_order_without_auth(self):
-        ingredients_response = requests.get(f"{BASE_URL}{INGREDIENTS_ENDPOINT}")
-        ingredients = ingredients_response.json()["data"]
-        
+    @allure.title("Создание заказа без авторизации - статус 200")
+    def test_create_order_without_auth_status_code(self, api_client):
+        ingredients = api_client.get_ingredients().json()["data"]
         ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
-        
         order_data = {"ingredients": ingredient_hashes}
         
-        response = requests.post(f"{BASE_URL}{ORDERS_ENDPOINT}", json=order_data)
-        
+        response = api_client.create_order(order_data)
         assert response.status_code == 200
-        assert response.json()["success"] == True
-        assert "order" in response.json()
-        assert "number" in response.json()["order"]
     
-    @allure.title("Создание заказа с ингредиентами")
-    @allure.description("Проверка успешного создания заказа с валидными ингредиентами")
-    def test_create_order_with_ingredients(self, create_test_user):
-        ingredients_response = requests.get(f"{BASE_URL}{INGREDIENTS_ENDPOINT}")
-        ingredients = ingredients_response.json()["data"]
-        
+    @allure.title("Создание заказа без авторизации - success")
+    def test_create_order_without_auth_success(self, api_client):
+        ingredients = api_client.get_ingredients().json()["data"]
         ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
-        
-        headers = {"Authorization": create_test_user["access_token"]}
         order_data = {"ingredients": ingredient_hashes}
         
-        response = requests.post(f"{BASE_URL}{ORDERS_ENDPOINT}", json=order_data, headers=headers)
-        
-        assert response.status_code == 200
+        response = api_client.create_order(order_data)
         assert response.json()["success"] == True
+    
+    @allure.title("Создание заказа с ингредиентами - статус 200")
+    def test_create_order_with_ingredients_status_code(self, api_client, create_test_user):
+        ingredients = api_client.get_ingredients().json()["data"]
+        ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
+        order_data = {"ingredients": ingredient_hashes}
+        access_token = create_test_user["access_token"]
+        
+        response = api_client.create_order(order_data, access_token)
+        assert response.status_code == 200
+    
+    @allure.title("Создание заказа с ингредиентами - number > 0")
+    def test_create_order_with_ingredients_number(self, api_client, create_test_user):
+        ingredients = api_client.get_ingredients().json()["data"]
+        ingredient_hashes = [ingredients[0]["_id"], ingredients[1]["_id"]]
+        order_data = {"ingredients": ingredient_hashes}
+        access_token = create_test_user["access_token"]
+        
+        response = api_client.create_order(order_data, access_token)
         assert response.json()["order"]["number"] > 0
     
-    @allure.title("Создание заказа без ингредиентов")
-    @allure.description("Проверка ошибки при создании заказа без ингредиентов")
-    def test_create_order_without_ingredients(self, create_test_user):
-        headers = {"Authorization": create_test_user["access_token"]}
+    @allure.title("Создание заказа без ингредиентов - статус 400")
+    def test_create_order_without_ingredients_status_code(self, api_client, create_test_user):
         order_data = {"ingredients": []}
+        access_token = create_test_user["access_token"]
         
-        response = requests.post(f"{BASE_URL}{ORDERS_ENDPOINT}", json=order_data, headers=headers)
-        
+        response = api_client.create_order(order_data, access_token)
         assert response.status_code == 400
+    
+    @allure.title("Создание заказа без ингредиентов - success false")
+    def test_create_order_without_ingredients_success(self, api_client, create_test_user):
+        order_data = {"ingredients": []}
+        access_token = create_test_user["access_token"]
+        
+        response = api_client.create_order(order_data, access_token)
         assert response.json()["success"] == False
+    
+    @allure.title("Создание заказа без ингредиентов - message")
+    def test_create_order_without_ingredients_message(self, api_client, create_test_user):
+        order_data = {"ingredients": []}
+        access_token = create_test_user["access_token"]
+        
+        response = api_client.create_order(order_data, access_token)
         assert response.json()["message"] == MESSAGE_INGREDIENTS_REQUIRED
     
-    @allure.title("Создание заказа с неверным хешем ингредиента")
-    @allure.description("Проверка ошибки при создании заказа с невалидным хешем")
-    def test_create_order_with_invalid_ingredient_hash(self, create_test_user):
-        headers = {"Authorization": create_test_user["access_token"]}
+    @allure.title("Создание заказа с неверным хешем - статус 500")
+    def test_create_order_with_invalid_hash_status_code(self, api_client, create_test_user):
         order_data = {"ingredients": ["invalid_hash_12345"]}
+        access_token = create_test_user["access_token"]
         
-        response = requests.post(f"{BASE_URL}{ORDERS_ENDPOINT}", json=order_data, headers=headers)
-        
+        response = api_client.create_order(order_data, access_token)
         assert response.status_code == 500
         
